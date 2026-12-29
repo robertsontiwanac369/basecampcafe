@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2c1d16" />
+  <meta name="description" content="Offline-first Point of Sale (POS) Progressive Web App for a Local Philippine Coffee Shop & Café" />
+  <title>Basecamp Cafe — Coffee Shop POS</title>
+  <link rel="manifest" href="./manifest.json" />
+  <!-- Inline SVG Coffee Cup Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232c1d16'/%3E%3Cpath d='M16 26h26v14c0 7.18-5.82 13-13 13s-13-5.82-13-13V26z' fill='%23c26a2e'/%3E%3Cpath d='M42 29h4a6 6 0 0 1 0 12h-4' fill='none' stroke='%23c26a2e' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M23 19c0-3 2-4 2-6M30 19c0-3 2-4 2-6M37 19c0-3 2-4 2-6' fill='none' stroke='%23faf7f2' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & RESET (MODERN PHILIPPINE CAFÉ THEME)
+       ========================================================================= */
+    :root {
+      --bg-app: #faf7f2;
+      --bg-card: #ffffff;
+      --bg-espresso: #2c1d16;
+      --bg-espresso-hover: #3f2a20;
+      --primary: #b45309;
+      --primary-hover: #92400e;
+      --primary-soft: #fef3c7;
+      --caramel: #c26a2e;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --ice: #0284c7;
+      --ice-soft: #f0f9ff;
+      --gcash: #007dfe;
+      --gcash-soft: #eff6ff;
+      --maya: #00b14f;
+      --maya-soft: #ecfdf5;
+      --text-main: #1c1917;
+      --text-muted: #78716c;
+      --border: #e7e5e4;
+      --shadow-sm: 0 2px 6px rgba(44, 29, 22, 0.06);
+      --shadow-md: 0 6px 18px rgba(44, 29, 22, 0.09);
+      --shadow-lg: 0 14px 36px rgba(44, 29, 22, 0.22);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --sidebar-w: 265px;
+      --header-h: 62px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      font-size: 14.5px;
+      line-height: 1.45;
+      background: var(--bg-app);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.06s ease;
+    }
+    button:active:not(:disabled) { transform: scale(0.985); }
+    button:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--caramel);
+      box-shadow: 0 0 0 3px rgba(194, 106, 46, 0.16);
+    }
+
+    .hidden { display: none !important; }
+
+    /* =========================================================================
+       2. BUTTONS, BADGES & CARDS
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.92rem;
+      white-space: nowrap;
+    }
+    .btn-sm { padding: 5px 10px; font-size: 0.82rem; }
+    .btn-lg { padding: 12px 18px; font-size: 1rem; }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #166534; }
+    .btn-danger  { background: var(--danger);  color: #fff; }
+    .btn-danger:hover:not(:disabled)  { background: #b91c1c; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text-main); }
+    .btn-outline:hover:not(:disabled) { background: var(--bg-app); border-color: #d6d3d1; }
+    .btn-ghost-light { background: rgba(255, 255, 255, 0.12); color: #fff; }
+    .btn-ghost-light:hover:not(:disabled) { background: rgba(255, 255, 255, 0.22); }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .badge-success { background: var(--success-soft); color: var(--success); border: 1px solid #bbf7d0; }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); border: 1px solid #fde68a; }
+    .badge-danger  { background: var(--danger-soft);  color: var(--danger);  border: 1px solid #fecaca; }
+    .badge-amber   { background: var(--primary-soft); color: var(--primary); border: 1px solid #fde68a; }
+    .badge-ice     { background: var(--ice-soft);     color: var(--ice);     border: 1px solid #bae6fd; }
+    .badge-hot     { background: #fff1f2;             color: #be123c;        border: 1px solid #fecdd3; }
+    .badge-gcash   { background: var(--gcash-soft);   color: var(--gcash);   border: 1px solid #bfdbfe; }
+    .badge-maya    { background: var(--maya-soft);    color: var(--maya);    border: 1px solid #a7f3d0; }
+    .badge-neutral { background: #f5f5f4;             color: var(--text-muted); border: 1px solid var(--border); }
+
+    /* =========================================================================
+       3. LOGIN SCREEN
+       ========================================================================= */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: linear-gradient(135deg, #2c1d16 0%, #5c3a28 55%, #1c1917 100%);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      padding: 34px 30px;
+    }
+
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .login-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--bg-espresso);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .login-brand h1 { font-size: 1.35rem; font-weight: 800; color: var(--bg-espresso); line-height: 1.2; }
+    .login-brand p  { font-size: 0.86rem; color: var(--text-muted); }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #44403c;
+    }
+
+    .login-error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+      font-weight: 500;
+    }
+
+    .login-hints {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .login-hints code {
+      background: #f5f5f4;
+      color: var(--bg-espresso);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+    }
+
+    /* =========================================================================
+       4. APP SHELL (HEADER + SIDEBAR + MAIN)
+       ========================================================================= */
+    .app-shell { display: flex; flex-direction: column; min-height: 100vh; }
+
+    .app-header {
+      height: var(--header-h);
+      background: var(--bg-espresso);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-left, .header-right { display: flex; align-items: center; gap: 12px; }
+
+    .menu-toggle {
+      display: none;
+      color: #fff;
+      font-size: 1.35rem;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+    }
+    .menu-toggle:hover { background: var(--bg-espresso-hover); }
+
+    .brand-title { font-size: 1.12rem; font-weight: 700; display: flex; align-items: center; gap: 9px; }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--caramel);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+    }
+
+    .user-pill { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: #f5f5f4; }
+    .role-tag {
+      background: rgba(194, 106, 46, 0.35);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fef3c7;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .app-body { display: flex; flex: 1; min-height: calc(100vh - var(--header-h)); }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      background:
+        linear-gradient(180deg, rgba(44, 29, 22, 0.96) 0%, rgba(44, 29, 22, 0.82) 34%, rgba(44, 29, 22, 0.0) 58%),
+        url("basecamp.jpeg") center bottom / contain no-repeat,
+        #231712;
+      color: #e7e5e4;
+      padding: 16px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(44, 29, 22, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #f5f5f4;
+      font-weight: 500;
+      font-size: 0.94rem;
+      text-align: left;
+      backdrop-filter: blur(2px);
+    }
+    .nav-item:hover {
+      background: rgba(63, 42, 32, 0.88);
+      border-color: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+    .nav-item.active {
+      background: rgba(194, 106, 46, 0.94);
+      border-color: rgba(254, 243, 199, 0.35);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.74rem;
+      color: #d6d3d1;
+      text-align: center;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+    }
+
+    .main-content { flex: 1; padding: 20px; overflow-x: hidden; max-width: 100%; }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .page-header h2 { font-size: 1.38rem; font-weight: 800; color: var(--bg-espresso); }
+    .page-header p  { font-size: 0.88rem; color: var(--text-muted); }
+
+    /* =========================================================================
+       5. GRIDS, TABLES & KPIs
+       ========================================================================= */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .toolbar .search-box { flex: 1; min-width: 210px; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fff; }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    thead th {
+      background: #f5f5f4;
+      color: #57534e;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody td { padding: 10px 12px; border-bottom: 1px solid #f5f5f4; vertical-align: middle; font-size: 0.9rem; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #fafaf9; }
+    tbody tr.row-low-stock { background: #fffbeb; }
+    tbody tr.row-out-stock { background: #fef2f2; }
+
+    .text-right  { text-align: right !important; }
+    .text-center { text-align: center !important; }
+    .font-mono   { font-family: Consolas, monospace; }
+    .font-bold   { font-weight: 700; }
+    .text-muted  { color: var(--text-muted); }
+
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-label { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-value { font-size: 1.65rem; font-weight: 800; color: var(--bg-espresso); }
+    .kpi-sub   { font-size: 0.78rem; color: var(--text-muted); }
+    .kpi-card.kpi-espresso { border-left: 4px solid var(--bg-espresso); }
+    .kpi-card.kpi-caramel  { border-left: 4px solid var(--caramel); }
+    .kpi-card.kpi-green    { border-left: 4px solid var(--success); }
+    .kpi-card.kpi-gcash    { border-left: 4px solid var(--gcash); }
+
+    /* =========================================================================
+       6. BARISTA / CASHIER POS TERMINAL
+       ========================================================================= */
+    .pos-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(340px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .pos-catalog { display: flex; flex-direction: column; gap: 14px; }
+
+    .category-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: #57534e;
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+    .pill:hover { border-color: var(--caramel); color: var(--caramel); }
+    .pill.active { background: var(--bg-espresso); border-color: var(--bg-espresso); color: #fff; }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .product-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .product-card:hover { border-color: var(--caramel); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+
+    .prod-top-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .prod-cat { font-size: 0.7rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); }
+    .prod-name { font-size: 0.98rem; font-weight: 700; color: var(--bg-espresso); margin-top: 4px; line-height: 1.28; }
+    .prod-sizes { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+
+    .prod-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .prod-price { font-size: 1.05rem; font-weight: 800; color: var(--primary); }
+
+    /* Active Cart Panel */
+    .pos-cart {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: calc(var(--header-h) + 16px);
+      max-height: calc(100vh - var(--header-h) - 32px);
+    }
+
+    .cart-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .cart-header h3 { font-size: 1.05rem; font-weight: 800; color: var(--bg-espresso); }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 10px 14px 0;
+    }
+    .seg-btn {
+      padding: 7px 6px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fafaf9;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #57534e;
+    }
+    .seg-btn.active { background: var(--bg-espresso); border-color: var(--bg-espresso); color: #fff; }
+    .seg-btn.active-gcash { background: var(--gcash); border-color: var(--gcash); color: #fff; }
+    .seg-btn.active-maya  { background: var(--maya);  border-color: var(--maya);  color: #fff; }
+
+    .cart-items { flex: 1; overflow-y: auto; padding: 10px 14px; min-height: 150px; }
+    .cart-empty { text-align: center; color: var(--text-muted); padding: 32px 12px; font-size: 0.9rem; }
+
+    .cart-item { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-bottom: 1px solid #f5f5f4; }
+    .cart-item:last-child { border-bottom: none; }
+    .cart-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .cart-item-name { font-weight: 700; font-size: 0.92rem; color: var(--bg-espresso); }
+    .cart-item-sub  { font-size: 0.78rem; color: var(--text-muted); }
+    .cart-item-opts { display: flex; gap: 6px; flex-wrap: wrap; }
+    .cart-item-opts select { padding: 3px 6px; font-size: 0.76rem; width: auto; min-width: 78px; }
+    .cart-item-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .qty-controls { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+    .qty-controls button { width: 28px; height: 28px; background: #fafaf9; font-weight: 700; font-size: 1rem; color: var(--text-main); }
+    .qty-controls button:hover:not(:disabled) { background: #e7e5e4; }
+    .qty-controls span { min-width: 30px; text-align: center; font-weight: 700; font-size: 0.9rem; }
+
+    .cart-summary { border-top: 1px solid var(--border); padding: 12px 15px; background: #faf7f2; border-bottom-left-radius: var(--radius); border-bottom-right-radius: var(--radius); }
+    .summary-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 0.89rem; }
+    .summary-row.total-row { font-size: 1.22rem; font-weight: 800; color: var(--bg-espresso); margin: 6px 0 10px; padding-top: 6px; border-top: 1px solid var(--border); }
+
+    .change-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: #fff;
+      border: 1px solid var(--border);
+      margin: 8px 0 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .change-box.sufficient   { background: var(--success-soft); border-color: #86efac; color: var(--success); }
+    .change-box.insufficient { background: var(--danger-soft);  border-color: #fca5a5; color: var(--danger); }
+
+    .quick-cash { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+
+    /* =========================================================================
+       7. MODALS & TOASTS
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 29, 22, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      padding: 24px;
+    }
+    .change-highlight {
+      background: var(--success-soft);
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      margin: 14px 0 18px;
+    }
+    .change-highlight .label  { font-size: 0.82rem; font-weight: 700; color: var(--success); text-transform: uppercase; letter-spacing: 0.04em; }
+    .change-highlight .amount { font-size: 2.05rem; font-weight: 800; color: #14532d; margin-top: 2px; }
+
+    .toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 120; display: flex; flex-direction: column; gap: 8px; }
+    .toast { background: var(--bg-espresso); color: #fff; padding: 10px 16px; border-radius: var(--radius-sm); font-size: 0.88rem; font-weight: 500; box-shadow: var(--shadow-md); max-width: 320px; }
+    .toast.success { background: var(--success); }
+    .toast.error   { background: var(--danger); }
+    .toast.warning { background: var(--warning); }
+
+    /* =========================================================================
+       8. RESPONSIVE BREAKPOINTS
+       ========================================================================= */
+    @media (max-width: 1024px) {
+      .pos-layout { grid-template-columns: 1fr; }
+      .pos-cart { position: static; max-height: none; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+      .menu-toggle { display: inline-flex; }
+      .sidebar {
+        position: fixed;
+        top: var(--header-h);
+        left: 0;
+        bottom: 0;
+        z-index: 50;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: var(--shadow-lg);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .main-content { padding: 14px; }
+    }
+
+    /* =========================================================================
+       9. 58MM THERMAL RECEIPT PRINT STYLES
+       ========================================================================= */
+    #receipt-print-area { display: none; }
+
+    @page {
+      size: 58mm auto;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        width: 58mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print, #login-screen, #app-shell, .modal-backdrop, .toast-container {
+        display: none !important;
+      }
+      #receipt-print-area {
+        display: block !important;
+        width: 58mm !important;
+        max-width: 58mm !important;
+        padding: 3mm 2.5mm !important;
+        margin: 0 !important;
+        font-family: "Courier New", Consolas, monospace !important;
+        font-size: 10px !important;
+        line-height: 1.32 !important;
+        color: #000000 !important;
+        background: #ffffff !important;
+      }
+      .rcpt-center { text-align: center; }
+      .rcpt-right  { text-align: right; }
+      .rcpt-bold   { font-weight: 700; }
+      .rcpt-store  { font-size: 12px; font-weight: 700; text-transform: uppercase; margin-bottom: 2px; }
+      .rcpt-divider { border: none; border-top: 1px dashed #000000; margin: 5px 0; }
+      .rcpt-meta { font-size: 9.5px; }
+      .rcpt-row { display: flex; justify-content: space-between; gap: 4px; margin: 2px 0; font-size: 9.5px; }
+      .rcpt-row.rcpt-total { font-size: 11px; font-weight: 700; margin: 3px 0; }
+      .rcpt-item-line { display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; margin: 2px 0; font-size: 9.5px; }
+      .rcpt-item-name { flex: 1; word-break: break-word; }
+      .rcpt-item-note { font-size: 8.5px; color: #000; margin-left: 10px; }
+      .rcpt-footer { margin-top: 8px; font-size: 9.5px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       LOGIN SCREEN
+       ========================================================================= -->
+  <section id="login-screen" class="login-wrapper no-print">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-logo">☕</div>
+        <div>
+          <h1 id="login-store-name">Basecamp Cafe</h1>
+          <p>Local Philippine Coffee Shop POS</p>
+        </div>
+      </div>
+
+      <div id="login-error" class="login-error hidden"></div>
+
+      <form id="login-form" autocomplete="off">
+        <div class="form-group">
+          <label for="login-username">Username</label>
+          <input type="text" id="login-username" placeholder="Enter username" required autofocus />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="Enter password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%; margin-top:6px;">
+          Sign In
+        </button>
+      </form>
+
+      <div class="login-hints">
+        <div style="margin-bottom:4px; font-weight:600; color:#57534e;">Default Accounts:</div>
+        <div>Admin / Owner: <code>admin</code> / <code>admin123</code></div>
+        <div>Barista / Cashier: <code>cashier</code> / <code>cashier123</code></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       MAIN APPLICATION SHELL
+       ========================================================================= -->
+  <div id="app-shell" class="app-shell hidden no-print">
+    <header class="app-header">
+      <div class="header-left">
+        <button id="menu-toggle-btn" class="menu-toggle" aria-label="Toggle Menu">&#9776;</button>
+        <div class="brand-title">
+          <span class="brand-icon">☕</span>
+          <span id="header-store-name">Basecamp Cafe</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="user-pill">
+          <span id="header-username">User</span>
+          <span id="header-role" class="role-tag">ROLE</span>
+        </div>
+        <button id="logout-btn" class="btn btn-ghost-light btn-sm">Logout</button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <aside id="sidebar" class="sidebar">
+        <button class="nav-item admin-only" data-view="menu">📋 Menu &amp; Stock</button>
+        <button class="nav-item admin-only" data-view="analytics">📊 Sales &amp; Reports</button>
+        <button class="nav-item admin-only" data-view="pos">☕ POS Terminal</button>
+        <button class="nav-item admin-only" data-view="settings">⚙️ Café Settings</button>
+
+        <button class="nav-item cashier-only hidden" data-view="pos">☕ POS Terminal</button>
+        <button class="nav-item cashier-only hidden" data-view="shift">🕒 My Shift Orders</button>
+
+        <div class="sidebar-footer">
+          ☕ Offline-First PWA<br />LocalStorage Sync
+        </div>
+      </aside>
+
+      <main class="main-content">
+
+        <!-- VIEW 1: ADMIN MENU & INVENTORY -->
+        <section id="view-menu" class="app-view hidden">
+          <div class="page-header">
+            <div>
+              <h2>Menu &amp; Inventory Management</h2>
+              <p>Manage coffee, non-coffee drinks, pastries, sizes, pricing, and stock levels.</p>
+            </div>
+            <button id="btn-reset-item-form" class="btn btn-outline">+ New Menu Item</button>
+          </div>
+
+          <div class="card" style="margin-bottom:18px;">
+            <h3 id="item-form-title" style="font-size:1rem; margin-bottom:12px;">Add New Menu Item</h3>
+            <form id="item-form">
+              <input type="hidden" id="item-id" />
+              <div class="grid-4" style="margin-bottom:12px;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="item-name">Item Name *</label>
+                  <input type="text" id="item-name" placeholder="e.g., Spanish Latte" required />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="item-sku">SKU / Code (Optional)</label>
+                  <input type="text" id="item-sku" placeholder="Auto-generated if blank" />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="item-category">Category *</label>
+                  <input type="text" id="item-category" list="cat-datalist" placeholder="e.g., Iced Coffee" required />
+                  <datalist id="cat-datalist"></datalist>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="item-temp">Serving Style</label>
+                  <select id="item-temp">
+                    <option value="Hot & Iced">Hot &amp; Iced</option>
+                    <option value="Iced">Iced Only</option>
+                    <option value="Hot">Hot Only</option>
+                    <option value="Food">N/A (Food / Add-on)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-4" style="margin-bottom:12px; align-items:end;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="item-price">Base Price (₱) *</label>
+                  <input type="number" id="item-price" step="0.01" min="0" placeholder="0.00" required />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="item-sizes">Sizes / Note (Optional)</label>
+                  <input type="text" id="item-sizes" placeholder="e.g., 16oz or 12oz / 16oz / 22oz" />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="item-stock">Stock Qty *</label>
+                  <input type="number" id="item-stock" step="1" min="0" placeholder="0" required />
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="item-status">Status</label>
+                  <select id="item-status">
+                    <option value="available">Available</option>
+                    <option value="soldout">Sold Out (Hidden in POS)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:10px; justify-content:flex-end;">
+                <button type="button" id="btn-cancel-edit" class="btn btn-outline hidden">Cancel</button>
+                <button type="submit" id="btn-save-item" class="btn btn-primary">Save Menu Item</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <input type="text" id="menu-search" class="search-box" placeholder="Search by drink/food name or SKU..." />
+              <select id="menu-cat-filter" style="width:auto; min-width:175px;">
+                <option value="ALL">All Categories</option>
+              </select>
+              <span id="menu-count-label" class="badge badge-amber">0 items</span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>SKU</th>
+                    <th>Item Name</th>
+                    <th>Category</th>
+                    <th>Serving</th>
+                    <th>Size</th>
+                    <th class="text-right">Price</th>
+                    <th class="text-center">Stock</th>
+                    <th>Status</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="menu-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: ADMIN SALES ANALYTICS -->
+        <section id="view-analytics" class="app-view hidden">
+          <div class="page-header">
+            <div>
+              <h2>Sales Analytics &amp; Reports</h2>
+              <p>Track daily, monthly, and yearly café revenue including Cash, GCash, and Maya.</p>
+            </div>
+            <button id="btn-export-csv" class="btn btn-success">Export to CSV</button>
+          </div>
+
+          <div class="card" style="margin-bottom:16px;">
+            <div class="toolbar" style="margin-bottom:0;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <label for="report-mode" style="font-weight:600; font-size:0.88rem; white-space:nowrap;">Period:</label>
+                <select id="report-mode" style="width:auto; min-width:170px;">
+                  <option value="daily">Daily Summary</option>
+                  <option value="monthly">Monthly Summary</option>
+                  <option value="yearly">Yearly Summary</option>
+                  <option value="all">All Time</option>
+                </select>
+              </div>
+              <input type="date" id="report-date" style="width:auto;" />
+              <input type="month" id="report-month" class="hidden" style="width:auto;" />
+              <input type="number" id="report-year" class="hidden" min="2020" max="2099" style="width:110px;" />
+              <span id="report-period-label" class="badge badge-neutral">Today</span>
+            </div>
+          </div>
+
+          <div class="grid-4" style="margin-bottom:18px;">
+            <div class="kpi-card kpi-espresso">
+              <span class="kpi-label">Total Revenue</span>
+              <span id="kpi-revenue" class="kpi-value">₱0.00</span>
+            </div>
+            <div class="kpi-card kpi-caramel">
+              <span class="kpi-label">Total Orders</span>
+              <span id="kpi-orders" class="kpi-value">0</span>
+            </div>
+            <div class="kpi-card kpi-green">
+              <span class="kpi-label">Cups / Items Sold</span>
+              <span id="kpi-items" class="kpi-value">0</span>
+            </div>
+            <div class="kpi-card kpi-gcash">
+              <span class="kpi-label">Payment Breakdown</span>
+              <span id="kpi-cash-total" class="kpi-sub" style="font-weight:700; color:var(--text-main);">Cash: ₱0.00</span>
+              <span id="kpi-ewallet-total" class="kpi-sub" style="font-weight:700; color:var(--gcash);">GCash/Maya: ₱0.00</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:1.02rem; margin-bottom:12px;">Order History</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Receipt #</th>
+                    <th>Date / Time</th>
+                    <th>Type</th>
+                    <th>Cashier</th>
+                    <th>Customer / Table</th>
+                    <th>Payment</th>
+                    <th>Items</th>
+                    <th class="text-right">Total</th>
+                    <th class="text-center">Receipt</th>
+                  </tr>
+                </thead>
+                <tbody id="analytics-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: POS TERMINAL -->
+        <section id="view-pos" class="app-view hidden">
+          <div class="pos-layout">
+            <!-- Left Panel: Menu Catalog -->
+            <div class="pos-catalog">
+              <div class="card" style="padding:14px;">
+                <input type="text" id="pos-search" placeholder="Search Spanish Latte, Matcha, Croissant, Ube..." style="margin-bottom:10px;" />
+                <div id="pos-categories" class="category-pills"></div>
+              </div>
+              <div id="pos-product-grid" class="product-grid"></div>
+            </div>
+
+            <!-- Right Panel: Active Order Cart -->
+            <aside class="pos-cart">
+              <div class="cart-header">
+                <h3>Current Order</h3>
+                <button id="btn-clear-cart" class="btn btn-outline btn-sm">Clear</button>
+              </div>
+
+              <!-- Order Type Selector -->
+              <div class="seg-group" id="order-type-group">
+                <button type="button" class="seg-btn active" data-order-type="Dine-In">Dine-In</button>
+                <button type="button" class="seg-btn" data-order-type="Takeout">Takeout</button>
+                <button type="button" class="seg-btn" data-order-type="Delivery">Delivery</button>
+              </div>
+
+              <div id="cart-items" class="cart-items"></div>
+
+              <div class="cart-summary">
+                <div class="form-group" style="margin-bottom:8px;">
+                  <input type="text" id="order-note" placeholder="Customer Name / Table # (e.g., Maria - Table 2)" style="padding:7px 10px; font-size:0.85rem;" />
+                </div>
+
+                <!-- Discount Selector (PH Standard) -->
+                <div class="form-group" style="margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                  <label for="discount-type" style="margin-bottom:0; font-size:0.8rem; white-space:nowrap;">Discount:</label>
+                  <select id="discount-type" style="padding:5px 8px; font-size:0.82rem; width:auto; flex:1;">
+                    <option value="none">None (0%)</option>
+                    <option value="sc_pwd">Senior / PWD (20%)</option>
+                    <option value="promo10">Promo (10%)</option>
+                  </select>
+                </div>
+
+                <div class="summary-row">
+                  <span class="text-muted">Subtotal</span>
+                  <span id="cart-subtotal" class="font-bold">₱0.00</span>
+                </div>
+                <div id="discount-row" class="summary-row hidden" style="color:var(--success);">
+                  <span>Discount</span>
+                  <span id="cart-discount">-₱0.00</span>
+                </div>
+                <div class="summary-row total-row">
+                  <span>TOTAL DUE</span>
+                  <span id="cart-total">₱0.00</span>
+                </div>
+
+                <!-- Payment Method Selector -->
+                <div class="seg-group" id="payment-method-group" style="padding:0; margin-bottom:8px;">
+                  <button type="button" class="seg-btn active" data-pay="Cash">Cash</button>
+                  <button type="button" class="seg-btn" data-pay="GCash">GCash</button>
+                  <button type="button" class="seg-btn" data-pay="Maya">Maya</button>
+                </div>
+
+                <!-- Cash Payment Section -->
+                <div id="cash-payment-box">
+                  <div class="form-group" style="margin-bottom:4px;">
+                    <label for="cash-tendered" style="font-size:0.8rem;">Cash Tendered (₱)</label>
+                    <input type="number" id="cash-tendered" step="0.01" min="0" placeholder="0.00" style="font-size:1.08rem; font-weight:700;" />
+                    <div class="quick-cash">
+                      <button type="button" class="btn btn-outline btn-sm" data-cash="exact">Exact</button>
+                      <button type="button" class="btn btn-outline btn-sm" data-cash="50">₱50</button>
+                      <button type="button" class="btn btn-outline btn-sm" data-cash="100">₱100</button>
+                      <button type="button" class="btn btn-outline btn-sm" data-cash="200">₱200</button>
+                      <button type="button" class="btn btn-outline btn-sm" data-cash="500">₱500</button>
+                      <button type="button" class="btn btn-outline btn-sm" data-cash="1000">₱1,000</button>
+                    </div>
+                  </div>
+                  <div id="change-display-box" class="change-box">
+                    <span>CHANGE DUE</span>
+                    <span id="change-due">₱0.00</span>
+                  </div>
+                </div>
+
+                <!-- E-Wallet Reference Section -->
+                <div id="ewallet-payment-box" class="hidden" style="margin-bottom:10px;">
+                  <label for="ewallet-ref" style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Reference # (Optional)</label>
+                  <input type="text" id="ewallet-ref" placeholder="e.g., 1029 3847 5610" style="padding:7px 10px; font-size:0.88rem;" />
+                </div>
+
+                <button id="btn-complete-order" class="btn btn-success btn-lg" style="width:100%;" disabled>
+                  Complete Order
+                </button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- VIEW 4: CASHIER SHIFT ORDERS -->
+        <section id="view-shift" class="app-view hidden">
+          <div class="page-header">
+            <div>
+              <h2>My Shift Orders</h2>
+              <p>Orders processed under your barista/cashier account today.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Receipt #</th>
+                    <th>Time</th>
+                    <th>Type</th>
+                    <th>Customer / Table</th>
+                    <th>Payment</th>
+                    <th>Items</th>
+                    <th class="text-right">Total</th>
+                    <th class="text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="shift-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: SETTINGS & USER MANAGEMENT -->
+        <section id="view-settings" class="app-view hidden">
+          <div class="page-header">
+            <div>
+              <h2>Café Settings &amp; Profile</h2>
+              <p>Customize receipt details, GCash/Maya info, staff accounts, and backups.</p>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:18px;">
+            <div class="card">
+              <h3 style="font-size:1.02rem; margin-bottom:12px;">Café Profile &amp; Receipt Settings</h3>
+              <form id="settings-form">
+                <div class="form-group">
+                  <label for="set-store-name">Café Name</label>
+                  <input type="text" id="set-store-name" required />
+                </div>
+                <div class="form-group">
+                  <label for="set-store-address">Branch / Town Address</label>
+                  <input type="text" id="set-store-address" placeholder="e.g., Poblacion, Ipil, Zamboanga Sibugay" />
+                </div>
+                <div class="form-group">
+                  <label for="set-store-contact">Contact Number</label>
+                  <input type="text" id="set-store-contact" placeholder="e.g., 0917-123-4567" />
+                </div>
+                <div class="form-group">
+                  <label for="set-ewallet-note">GCash / Maya Display Name (Optional)</label>
+                  <input type="text" id="set-ewallet-note" placeholder="e.g., GCash: 0917-XXX-XXXX (J. Dela Cruz)" />
+                </div>
+                <div class="form-group">
+                  <label for="set-receipt-footer">Receipt Footer Message</label>
+                  <input type="text" id="set-receipt-footer" />
+                </div>
+                <div class="form-group">
+                  <label for="set-low-stock">Low-Stock Alert Threshold</label>
+                  <input type="number" id="set-low-stock" min="1" step="1" required />
+                </div>
+                <button type="submit" class="btn btn-primary">Save Settings</button>
+              </form>
+            </div>
+
+            <div class="card" style="display:flex; flex-direction:column; gap:14px;">
+              <div>
+                <h3 style="font-size:1.02rem; margin-bottom:6px;">JSON Backup &amp; Restore</h3>
+                <p style="font-size:0.86rem; color:var(--text-muted);">
+                  Download a backup of your menu, sales history, staff accounts, and café settings to safeguard your <code>localStorage</code> data.
+                </p>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                <button id="btn-backup-json" class="btn btn-primary">Download JSON Backup</button>
+                <label class="btn btn-outline" style="cursor:pointer;">
+                  Restore from JSON
+                  <input type="file" id="input-restore-json" accept=".json,application/json" class="hidden" />
+                </label>
+              </div>
+              <hr style="border:none; border-top:1px solid var(--border); margin:6px 0;" />
+              <div>
+                <h4 style="font-size:0.92rem; margin-bottom:4px; color:var(--danger);">Danger Zone</h4>
+                <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:8px;">
+                  Reset the app back to default accounts and sample café menu items.
+                </p>
+                <button id="btn-factory-reset" class="btn btn-danger btn-sm">Factory Reset Data</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:1.02rem; margin-bottom:12px;">User Management (Baristas / Cashiers)</h3>
+            <form id="user-form" class="toolbar" style="align-items:flex-end;">
+              <div class="form-group" style="margin-bottom:0; flex:1; min-width:160px;">
+                <label for="usr-username">Username</label>
+                <input type="text" id="usr-username" placeholder="e.g., barista1" required />
+              </div>
+              <div class="form-group" style="margin-bottom:0; flex:1; min-width:160px;">
+                <label for="usr-password">Password</label>
+                <input type="password" id="usr-password" placeholder="Min 4 characters" required />
+              </div>
+              <div class="form-group" style="margin-bottom:0; width:140px;">
+                <label for="usr-role">Role</label>
+                <select id="usr-role">
+                  <option value="cashier">Barista / Cashier</option>
+                  <option value="admin">Admin / Owner</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Add User</button>
+            </form>
+
+            <div class="table-wrap" style="margin-top:14px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ORDER COMPLETED MODAL -->
+  <div id="sale-modal" class="modal-backdrop hidden no-print">
+    <div class="modal-box">
+      <div style="text-align:center;">
+        <div style="width:54px; height:54px; border-radius:50%; background:var(--success-soft); color:var(--success); display:inline-flex; align-items:center; justify-content:center; font-size:1.7rem; font-weight:800; margin-bottom:10px;">&#10003;</div>
+        <h2 style="font-size:1.3rem; font-weight:800;">Order Completed!</h2>
+        <p id="modal-receipt-no" class="font-mono text-muted" style="font-size:0.86rem; margin-top:2px;"></p>
+      </div>
+
+      <div class="change-highlight">
+        <div id="modal-highlight-label" class="label">Change Due</div>
+        <div id="modal-change-amount" class="amount">₱0.00</div>
+      </div>
+
+      <div style="font-size:0.88rem; margin-bottom:18px; display:flex; justify-content:space-between; color:#57534e;">
+        <span>Total: <strong id="modal-total-amount">₱0.00</strong></span>
+        <span id="modal-payment-detail">Cash: <strong>₱0.00</strong></span>
+      </div>
+
+      <div style="display:flex; gap:10px;">
+        <button id="btn-modal-print" class="btn btn-primary" style="flex:1;">Print 58mm Receipt</button>
+        <button id="btn-modal-new" class="btn btn-outline" style="flex:1;">New Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 58mm Thermal Receipt Print Area -->
+  <div id="receipt-print-area" aria-hidden="true"></div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container no-print"></div>
+
+  <script>
+    "use strict";
+
+    /* =========================================================================
+       1. DATA STORE / STATE MANAGEMENT (localStorage)
+       ========================================================================= */
+    const STORAGE_KEYS = {
+      MENU:     "kape_lokal_menu_v1",
+      SALES:    "kape_lokal_sales_v1",
+      USERS:    "kape_lokal_users_v1",
+      SETTINGS: "kape_lokal_settings_v1",
+      SESSION:  "kape_lokal_session_v1"
+    };
+
+    const DEFAULT_SETTINGS = {
+      storeName: "Basecamp Cafe",
+      address: "Poblacion, Philippines",
+      contact: "",
+      ewalletNote: "",
+      footer: "Thank you for dropping by! See you on your next coffee break.",
+      lowStockThreshold: 5
+    };
+
+    const DEFAULT_USERS = [
+      { username: "admin",   password: "admin123",   role: "admin" },
+      { username: "cashier", password: "cashier123", role: "cashier" }
+    ];
+
+    // 12 realistic local Philippine café items
+    const SEED_MENU = [
+      { id: "m-1",  sku: "COF-001", name: "Spanish Latte",            category: "Iced Coffee",          serving: "Hot & Iced", sizes: "16oz", price: 110, stock: 30, status: "available" },
+      { id: "m-2",  sku: "COF-002", name: "Iced Caramel Macchiato",   category: "Iced Coffee",          serving: "Iced",       sizes: "16oz", price: 125, stock: 25, status: "available" },
+      { id: "m-3",  sku: "COF-003", name: "Americano",                category: "Espresso & Hot Coffee",serving: "Hot & Iced", sizes: "12oz", price: 85,  stock: 40, status: "available" },
+      { id: "m-4",  sku: "MTC-001", name: "Dirty Matcha",             category: "Non-Coffee & Matcha",  serving: "Iced",       sizes: "16oz", price: 135, stock: 20, status: "available" },
+      { id: "m-5",  sku: "NON-001", name: "Ube Latte",                category: "Non-Coffee & Matcha",  serving: "Hot & Iced", sizes: "16oz", price: 120, stock: 18, status: "available" },
+      { id: "m-6",  sku: "NON-002", name: "Strawberry Milk",          category: "Non-Coffee & Matcha",  serving: "Iced",       sizes: "16oz", price: 105, stock: 22, status: "available" },
+      { id: "m-7",  sku: "FRP-001", name: "Classic Java Chip Frappe", category: "Frappe / Blended",     serving: "Iced",       sizes: "22oz", price: 145, stock: 15, status: "available" },
+      { id: "m-8",  sku: "PST-001", name: "Chocolate Chip Cookie",    category: "Pastries & Snacks",    serving: "Food",       sizes: "1 pc", price: 55,  stock: 24, status: "available" },
+      { id: "m-9",  sku: "PST-002", name: "Classic Ensaymada",        category: "Pastries & Snacks",    serving: "Food",       sizes: "1 pc", price: 65,  stock: 16, status: "available" },
+      { id: "m-10", sku: "PST-003", name: "Ham & Cheese Croissant",   category: "Pastries & Snacks",    serving: "Food",       sizes: "1 pc", price: 95,  stock: 8,  status: "available" },
+      { id: "m-11", sku: "PST-004", name: "Blueberry Cheesecake",     category: "Pastries & Snacks",    serving: "Food",       sizes: "Slice",price: 130, stock: 4,  status: "available" },
+      { id: "m-12", sku: "ADD-001", name: "Extra Espresso Shot",      category: "Add-ons & Syrups",     serving: "Food",       sizes: "30ml", price: 35,  stock: 50, status: "available" }
+    ];
+
+    const state = {
+      menu: [],
+      sales: [],
+      users: [],
+      settings: { ...DEFAULT_SETTINGS },
+      session: null,
+      cart: [],
+      activePosCategory: "ALL",
+      orderType: "Dine-In",
+      paymentMethod: "Cash",
+      lastCompletedSale: null
+    };
+
+    function readJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+    function writeJSON(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    function initDataStore() {
+      state.settings = { ...DEFAULT_SETTINGS, ...(readJSON(STORAGE_KEYS.SETTINGS, {}) || {}) };
+      const savedUsers = readJSON(STORAGE_KEYS.USERS, null);
+      state.users = Array.isArray(savedUsers) && savedUsers.length ? savedUsers : [...DEFAULT_USERS];
+      const savedMenu = readJSON(STORAGE_KEYS.MENU, null);
+      state.menu = Array.isArray(savedMenu) && savedMenu.length ? savedMenu : [...SEED_MENU];
+      state.sales = readJSON(STORAGE_KEYS.SALES, []) || [];
+      state.session = readJSON(STORAGE_KEYS.SESSION, null);
+
+      writeJSON(STORAGE_KEYS.SETTINGS, state.settings);
+      writeJSON(STORAGE_KEYS.USERS, state.users);
+      writeJSON(STORAGE_KEYS.MENU, state.menu);
+    }
+
+    function formatPHP(amount) {
+      return "₱" + (Number(amount) || 0).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function escapeHTML(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+    function showToast(msg, type = "") {
+      const el = document.createElement("div");
+      el.className = "toast " + type;
+      el.textContent = msg;
+      document.getElementById("toast-container").appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+    function getTodayDateStr() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    /* =========================================================================
+       2. AUTHENTICATION & RBAC LOGIC
+       ========================================================================= */
+    function applyStoreBranding() {
+      document.getElementById("login-store-name").textContent = state.settings.storeName;
+      document.getElementById("header-store-name").textContent = state.settings.storeName;
+    }
+
+    function showLoginScreen() {
+      document.getElementById("login-screen").classList.remove("hidden");
+      document.getElementById("app-shell").classList.add("hidden");
+      document.getElementById("login-error").classList.add("hidden");
+      document.getElementById("login-username").value = "";
+      document.getElementById("login-password").value = "";
+      document.getElementById("login-username").focus();
+    }
+
+    function enterApp() {
+      if (!state.session) return showLoginScreen();
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+
+      const isAdmin = state.session.role === "admin";
+      document.getElementById("header-username").textContent = state.session.username;
+      document.getElementById("header-role").textContent = isAdmin ? "ADMIN" : "BARISTA";
+
+      document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("hidden", !isAdmin));
+      document.querySelectorAll(".cashier-only").forEach(el => el.classList.toggle("hidden", isAdmin));
+
+      switchView(isAdmin ? "menu" : "pos");
+    }
+
+    document.getElementById("login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const uName = document.getElementById("login-username").value.trim();
+      const pass = document.getElementById("login-password").value;
+      const user = state.users.find(u => u.username.toLowerCase() === uName.toLowerCase() && u.password === pass);
+      if (!user) {
+        const err = document.getElementById("login-error");
+        err.textContent = "Invalid username or password.";
+        err.classList.remove("hidden");
+        return;
+      }
+      state.session = { username: user.username, role: user.role };
+      writeJSON(STORAGE_KEYS.SESSION, state.session);
+      state.cart = [];
+      enterApp();
+      showToast(`Welcome, ${user.username}!`, "success");
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      state.session = null;
+      state.cart = [];
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      document.getElementById("sidebar").classList.remove("open");
+      showLoginScreen();
+    });
+
+    document.getElementById("menu-toggle-btn").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.toggle("open");
+    });
+
+    function switchView(viewName) {
+      document.querySelectorAll(".app-view").forEach(s => s.classList.add("hidden"));
+      document.querySelectorAll(".nav-item").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === viewName && !b.classList.contains("hidden"));
+      });
+      const target = document.getElementById("view-" + viewName);
+      if (target) target.classList.remove("hidden");
+      document.getElementById("sidebar").classList.remove("open");
+
+      if (viewName === "menu")      renderMenuTable();
+      if (viewName === "analytics") renderAnalytics();
+      if (viewName === "pos")       renderPOS();
+      if (viewName === "shift")     renderShiftOrders();
+      if (viewName === "settings")  renderSettings();
+    }
+
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    /* =========================================================================
+       3. ADMIN MODULE: MENU, INVENTORY, SETTINGS & USERS
+       ========================================================================= */
+    function generateSKU(cat) {
+      const p = (cat || "CFE").replace(/[^a-zA-Z]/g, "").slice(0, 3).toUpperCase() || "CFE";
+      return `${p}-${Math.floor(100 + Math.random() * 900)}`;
+    }
+
+    function resetItemForm() {
+      document.getElementById("item-id").value = "";
+      document.getElementById("item-name").value = "";
+      document.getElementById("item-sku").value = "";
+      document.getElementById("item-category").value = "";
+      document.getElementById("item-temp").value = "Hot & Iced";
+      document.getElementById("item-price").value = "";
+      document.getElementById("item-sizes").value = "";
+      document.getElementById("item-stock").value = "";
+      document.getElementById("item-status").value = "available";
+      document.getElementById("item-form-title").textContent = "Add New Menu Item";
+      document.getElementById("btn-save-item").textContent = "Save Menu Item";
+      document.getElementById("btn-cancel-edit").classList.add("hidden");
+    }
+
+    function getAllCategories() {
+      const defaults = [
+        "Espresso & Hot Coffee",
+        "Iced Coffee",
+        "Non-Coffee & Matcha",
+        "Frappe / Blended",
+        "Pastries & Snacks",
+        "Rice Meals",
+        "Bottled Drinks",
+        "Add-ons & Syrups"
+      ];
+      return [...new Set([...defaults, ...state.menu.map(m => m.category).filter(Boolean)])].sort();
+    }
+
+    function renderMenuTable() {
+      const search = document.getElementById("menu-search").value.trim().toLowerCase();
+      const catFilter = document.getElementById("menu-cat-filter").value;
+      const threshold = Number(state.settings.lowStockThreshold) || 5;
+
+      const cats = [...new Set(state.menu.map(m => m.category).filter(Boolean))].sort();
+      const sel = document.getElementById("menu-cat-filter");
+      const cur = sel.value;
+      sel.innerHTML = `<option value="ALL">All Categories</option>` + cats.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("");
+      sel.value = cats.includes(cur) ? cur : "ALL";
+
+      document.getElementById("cat-datalist").innerHTML = getAllCategories().map(c => `<option value="${escapeHTML(c)}">`).join("");
+
+      const filtered = state.menu.filter(m => {
+        const matchCat = catFilter === "ALL" || m.category === catFilter;
+        const matchS = !search || m.name.toLowerCase().includes(search) || m.sku.toLowerCase().includes(search);
+        return matchCat && matchS;
+      });
+
+      document.getElementById("menu-count-label").textContent = `${filtered.length} item${filtered.length === 1 ? "" : "s"}`;
+      const tbody = document.getElementById("menu-tbody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center text-muted" style="padding:28px;">No menu items found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(m => {
+        const isOut = m.stock <= 0 || m.status === "soldout";
+        const isLow = !isOut && m.stock <= threshold;
+        const rowCls = isOut ? "row-out-stock" : (isLow ? "row-low-stock" : "");
+        const badge = m.status === "soldout"
+          ? `<span class="badge badge-danger">Sold Out</span>`
+          : m.stock <= 0
+            ? `<span class="badge badge-danger">No Stock</span>`
+            : isLow
+              ? `<span class="badge badge-warning">Low Stock</span>`
+              : `<span class="badge badge-success">Available</span>`;
+
+        const tempBadge = m.serving === "Iced"
+          ? `<span class="badge badge-ice">Iced</span>`
+          : m.serving === "Hot"
+            ? `<span class="badge badge-hot">Hot</span>`
+            : `<span class="badge badge-neutral">${escapeHTML(m.serving)}</span>`;
+
+        return `
+          <tr class="${rowCls}">
+            <td class="font-mono">${escapeHTML(m.sku)}</td>
+            <td class="font-bold">${escapeHTML(m.name)}</td>
+            <td>${escapeHTML(m.category)}</td>
+            <td>${tempBadge}</td>
+            <td>${escapeHTML(m.sizes || "—")}</td>
+            <td class="text-right font-bold">${formatPHP(m.price)}</td>
+            <td class="text-center font-bold">${m.stock}</td>
+            <td>${badge}</td>
+            <td class="text-right" style="white-space:nowrap;">
+              <button class="btn btn-outline btn-sm" onclick="editMenuItem('${m.id}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteMenuItem('${m.id}')">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("item-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("item-id").value;
+      const name = document.getElementById("item-name").value.trim();
+      let sku = document.getElementById("item-sku").value.trim();
+      const category = document.getElementById("item-category").value.trim();
+      const serving = document.getElementById("item-temp").value;
+      const price = parseFloat(document.getElementById("item-price").value);
+      const sizes = document.getElementById("item-sizes").value.trim();
+      const stock = parseInt(document.getElementById("item-stock").value, 10) || 0;
+      const status = document.getElementById("item-status").value;
+
+      if (!name || !category || isNaN(price) || price < 0) {
+        showToast("Please complete required fields.", "error");
+        return;
+      }
+      if (!sku) sku = generateSKU(category);
+
+      if (id) {
+        const idx = state.menu.findIndex(m => m.id === id);
+        if (idx !== -1) {
+          state.menu[idx] = { ...state.menu[idx], name, sku, category, serving, price, sizes, stock, status };
+          showToast("Menu item updated.", "success");
+        }
+      } else {
+        state.menu.unshift({ id: "m-" + Date.now(), name, sku, category, serving, price, sizes, stock, status });
+        showToast("Menu item added.", "success");
+      }
+      writeJSON(STORAGE_KEYS.MENU, state.menu);
+      resetItemForm();
+      renderMenuTable();
+    });
+
+    window.editMenuItem = function(id) {
+      const m = state.menu.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById("item-id").value = m.id;
+      document.getElementById("item-name").value = m.name;
+      document.getElementById("item-sku").value = m.sku;
+      document.getElementById("item-category").value = m.category;
+      document.getElementById("item-temp").value = m.serving || "Hot & Iced";
+      document.getElementById("item-price").value = m.price;
+      document.getElementById("item-sizes").value = m.sizes || "";
+      document.getElementById("item-stock").value = m.stock;
+      document.getElementById("item-status").value = m.status || "available";
+      document.getElementById("item-form-title").textContent = "Edit Menu Item";
+      document.getElementById("btn-save-item").textContent = "Update Item";
+      document.getElementById("btn-cancel-edit").classList.remove("hidden");
+      document.getElementById("item-name").focus();
+    };
+
+    window.deleteMenuItem = function(id) {
+      const m = state.menu.find(x => x.id === id);
+      if (!m || !confirm(`Delete "${m.name}" from menu?`)) return;
+      state.menu = state.menu.filter(x => x.id !== id);
+      writeJSON(STORAGE_KEYS.MENU, state.menu);
+      renderMenuTable();
+      showToast("Item removed.", "warning");
+    };
+
+    document.getElementById("btn-reset-item-form").addEventListener("click", () => { resetItemForm(); document.getElementById("item-name").focus(); });
+    document.getElementById("btn-cancel-edit").addEventListener("click", resetItemForm);
+    document.getElementById("menu-search").addEventListener("input", renderMenuTable);
+    document.getElementById("menu-cat-filter").addEventListener("change", renderMenuTable);
+
+    // Settings & Users
+    function renderSettings() {
+      document.getElementById("set-store-name").value = state.settings.storeName;
+      document.getElementById("set-store-address").value = state.settings.address;
+      document.getElementById("set-store-contact").value = state.settings.contact;
+      document.getElementById("set-ewallet-note").value = state.settings.ewalletNote || "";
+      document.getElementById("set-receipt-footer").value = state.settings.footer;
+      document.getElementById("set-low-stock").value = state.settings.lowStockThreshold;
+      renderUsersTable();
+    }
+
+    document.getElementById("settings-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.settings = {
+        storeName: document.getElementById("set-store-name").value.trim() || DEFAULT_SETTINGS.storeName,
+        address: document.getElementById("set-store-address").value.trim(),
+        contact: document.getElementById("set-store-contact").value.trim(),
+        ewalletNote: document.getElementById("set-ewallet-note").value.trim(),
+        footer: document.getElementById("set-receipt-footer").value.trim(),
+        lowStockThreshold: parseInt(document.getElementById("set-low-stock").value, 10) || 5
+      };
+      writeJSON(STORAGE_KEYS.SETTINGS, state.settings);
+      applyStoreBranding();
+      showToast("Café settings saved.", "success");
+    });
+
+    function renderUsersTable() {
+      document.getElementById("users-tbody").innerHTML = state.users.map(u => {
+        const isMe = state.session && state.session.username === u.username;
+        return `
+          <tr>
+            <td class="font-bold">${escapeHTML(u.username)} ${isMe ? '<span class="badge badge-amber">You</span>' : ''}</td>
+            <td><span class="badge ${u.role === "admin" ? "badge-amber" : "badge-neutral"}">${u.role === "admin" ? "ADMIN" : "BARISTA"}</span></td>
+            <td class="text-right" style="white-space:nowrap;">
+              <button class="btn btn-outline btn-sm" onclick="resetUserPass('${escapeHTML(u.username)}')">Reset Password</button>
+              <button class="btn btn-danger btn-sm" ${isMe ? "disabled" : ""} onclick="removeUser('${escapeHTML(u.username)}')">Remove</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("user-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const username = document.getElementById("usr-username").value.trim();
+      const password = document.getElementById("usr-password").value;
+      const role = document.getElementById("usr-role").value;
+      if (!username || password.length < 4) return showToast("Username required & password min 4 chars.", "error");
+      if (state.users.some(u => u.username.toLowerCase() === username.toLowerCase())) return showToast("Username already exists.", "error");
+      state.users.push({ username, password, role });
+      writeJSON(STORAGE_KEYS.USERS, state.users);
+      document.getElementById("usr-username").value = "";
+      document.getElementById("usr-password").value = "";
+      renderUsersTable();
+      showToast(`Added "${username}".`, "success");
+    });
+
+    window.resetUserPass = function(username) {
+      const p = prompt(`New password for "${username}" (min 4 chars):`);
+      if (p === null) return;
+      if (p.length < 4) return showToast("Password must be at least 4 characters.", "error");
+      const u = state.users.find(x => x.username === username);
+      if (u) { u.password = p; writeJSON(STORAGE_KEYS.USERS, state.users); showToast("Password updated.", "success"); }
+    };
+    window.removeUser = function(username) {
+      if (!confirm(`Remove "${username}"?`)) return;
+      state.users = state.users.filter(x => x.username !== username);
+      writeJSON(STORAGE_KEYS.USERS, state.users);
+      renderUsersTable();
+      showToast("User removed.", "warning");
+    };
+
+    document.getElementById("btn-backup-json").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), settings: state.settings, users: state.users, menu: state.menu, sales: state.sales }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `basecamp-cafe-backup-${getTodayDateStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("JSON backup downloaded.", "success");
+    });
+
+    document.getElementById("input-restore-json").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const d = JSON.parse(r.result);
+          if (!Array.isArray(d.menu) || !Array.isArray(d.sales)) throw new Error();
+          state.settings = d.settings ? { ...DEFAULT_SETTINGS, ...d.settings } : state.settings;
+          state.users = Array.isArray(d.users) && d.users.length ? d.users : state.users;
+          state.menu = d.menu;
+          state.sales = d.sales;
+          writeJSON(STORAGE_KEYS.SETTINGS, state.settings);
+          writeJSON(STORAGE_KEYS.USERS, state.users);
+          writeJSON(STORAGE_KEYS.MENU, state.menu);
+          writeJSON(STORAGE_KEYS.SALES, state.sales);
+          applyStoreBranding();
+          renderSettings();
+          showToast("Backup restored!", "success");
+        } catch {
+          showToast("Invalid JSON backup file.", "error");
+        }
+      };
+      r.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("btn-factory-reset").addEventListener("click", () => {
+      if (!confirm("Reset ALL menu items, orders, settings, and users to defaults?")) return;
+      Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k));
+      state.cart = [];
+      initDataStore();
+      applyStoreBranding();
+      showLoginScreen();
+      showToast("Reset complete.", "warning");
+    });
+
+    /* =========================================================================
+       4. BARISTA / CASHIER POS MODULE
+       ========================================================================= */
+    function renderPOS() {
+      const avail = state.menu.filter(m => m.stock > 0 && m.status !== "soldout");
+      const cats = [...new Set(avail.map(m => m.category))].sort();
+      if (state.activePosCategory !== "ALL" && !cats.includes(state.activePosCategory)) state.activePosCategory = "ALL";
+
+      const catWrap = document.getElementById("pos-categories");
+      catWrap.innerHTML = ["ALL", ...cats].map(c => `
+        <button type="button" class="pill ${state.activePosCategory === c ? "active" : ""}" data-cat="${escapeHTML(c)}">
+          ${c === "ALL" ? "All Menu" : escapeHTML(c)}
+        </button>
+      `).join("");
+      catWrap.querySelectorAll(".pill").forEach(b => b.addEventListener("click", () => {
+        state.activePosCategory = b.dataset.cat;
+        renderPOS();
+      }));
+
+      const q = document.getElementById("pos-search").value.trim().toLowerCase();
+      const filtered = avail.filter(m => (state.activePosCategory === "ALL" || m.category === state.activePosCategory) &&
+        (!q || m.name.toLowerCase().includes(q) || m.sku.toLowerCase().includes(q) || m.category.toLowerCase().includes(q)));
+
+      const grid = document.getElementById("pos-product-grid");
+      const threshold = Number(state.settings.lowStockThreshold) || 5;
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="card text-center text-muted" style="grid-column:1/-1; padding:32px;">No available menu items found.</div>`;
+      } else {
+        grid.innerHTML = filtered.map(m => {
+          const tempTag = m.serving === "Iced"
+            ? `<span class="badge badge-ice">Iced</span>`
+            : m.serving === "Hot"
+              ? `<span class="badge badge-hot">Hot</span>`
+              : m.serving === "Hot & Iced"
+                ? `<span class="badge badge-amber">Hot/Iced</span>`
+                : `<span class="badge badge-neutral">Food</span>`;
+
+          return `
+            <button type="button" class="product-card" onclick="addToCart('${m.id}')">
+              <div>
+                <div class="prod-top-meta">
+                  <span class="prod-cat">${escapeHTML(m.category)}</span>
+                  ${tempTag}
+                </div>
+                <div class="prod-name">${escapeHTML(m.name)}</div>
+                <div class="prod-sizes">${escapeHTML(m.sizes || "")}</div>
+              </div>
+              <div class="prod-footer">
+                <span class="prod-price">${formatPHP(m.price)}</span>
+                <span class="badge ${m.stock <= threshold ? "badge-warning" : "badge-success"}">${m.stock} left</span>
+              </div>
+            </button>
+          `;
+        }).join("");
+      }
+
+      renderCart();
+    }
+
+    document.getElementById("pos-search").addEventListener("input", renderPOS);
+
+    // Order Type buttons
+    document.querySelectorAll("#order-type-group .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.orderType = btn.dataset.orderType;
+        document.querySelectorAll("#order-type-group .seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    // Payment Method buttons
+    document.querySelectorAll("#payment-method-group .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.paymentMethod = btn.dataset.pay;
+        document.querySelectorAll("#payment-method-group .seg-btn").forEach(b => {
+          b.classList.remove("active", "active-gcash", "active-maya");
+        });
+        if (state.paymentMethod === "GCash") btn.classList.add("active-gcash");
+        else if (state.paymentMethod === "Maya") btn.classList.add("active-maya");
+        else btn.classList.add("active");
+
+        document.getElementById("cash-payment-box").classList.toggle("hidden", state.paymentMethod !== "Cash");
+        document.getElementById("ewallet-payment-box").classList.toggle("hidden", state.paymentMethod === "Cash");
+        updateTotals();
+      });
+    });
+
+    window.addToCart = function(id) {
+      const m = state.menu.find(x => x.id === id);
+      if (!m || m.stock <= 0) return;
+      const existing = state.cart.find(c => c.id === id);
+      if (existing) {
+        if (existing.qty >= m.stock) return showToast(`Only ${m.stock} left for "${m.name}".`, "warning");
+        existing.qty += 1;
+      } else {
+        const defaultTemp = m.serving === "Food" ? "" : (m.serving === "Hot" ? "Hot" : "Iced");
+        const defaultSugar = m.serving === "Food" ? "" : "100%";
+        state.cart.push({ id: m.id, name: m.name, price: m.price, qty: 1, serving: m.serving, temp: defaultTemp, sugar: defaultSugar, sizes: m.sizes || "" });
+      }
+      renderCart();
+    };
+
+    window.updateCartQty = function(id, delta) {
+      const idx = state.cart.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      const m = state.menu.find(x => x.id === id);
+      const next = state.cart[idx].qty + delta;
+      if (next <= 0) state.cart.splice(idx, 1);
+      else if (m && next > m.stock) return showToast(`Max stock is ${m.stock}.`, "warning");
+      else state.cart[idx].qty = next;
+      renderCart();
+    };
+
+    window.updateCartOpt = function(id, field, val) {
+      const item = state.cart.find(c => c.id === id);
+      if (item) item[field] = val;
+    };
+
+    window.removeCartItem = function(id) {
+      state.cart = state.cart.filter(c => c.id !== id);
+      renderCart();
+    };
+
+    function getCartTotals() {
+      const subtotal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const discType = document.getElementById("discount-type").value;
+      const rate = discType === "sc_pwd" ? 0.20 : (discType === "promo10" ? 0.10 : 0);
+      const discount = subtotal * rate;
+      return { subtotal, discount, total: Math.max(0, subtotal - discount), discType };
+    }
+
+    function renderCart() {
+      const wrap = document.getElementById("cart-items");
+      if (!state.cart.length) {
+        wrap.innerHTML = `<div class="cart-empty">Order is empty.<br/>Tap any coffee or pastry to add.</div>`;
+      } else {
+        wrap.innerHTML = state.cart.map(item => {
+          const inv = state.menu.find(m => m.id === item.id);
+          const plusDisabled = inv && item.qty >= inv.stock;
+          const isDrink = item.serving !== "Food";
+          const optsHTML = isDrink ? `
+            <div class="cart-item-opts">
+              ${item.serving === "Hot & Iced" ? `
+                <select onchange="updateCartOpt('${item.id}','temp',this.value)">
+                  <option value="Iced" ${item.temp === "Iced" ? "selected" : ""}>Iced</option>
+                  <option value="Hot" ${item.temp === "Hot" ? "selected" : ""}>Hot</option>
+                </select>` : ""}
+              <select onchange="updateCartOpt('${item.id}','sugar',this.value)">
+                ${["0% Sugar", "25%", "50%", "75%", "100%"].map(s => `<option value="${s}" ${item.sugar === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+            </div>` : "";
+
+          return `
+            <div class="cart-item">
+              <div class="cart-item-top">
+                <div>
+                  <div class="cart-item-name">${escapeHTML(item.name)}</div>
+                  <div class="cart-item-sub">${formatPHP(item.price)} ${item.sizes ? "• " + escapeHTML(item.sizes) : ""}</div>
+                </div>
+                <button class="btn btn-outline btn-sm" style="color:var(--danger); border-color:#fecaca; padding:2px 7px;" onclick="removeCartItem('${item.id}')">&times;</button>
+              </div>
+              ${optsHTML}
+              <div class="cart-item-bottom">
+                <div class="qty-controls">
+                  <button type="button" onclick="updateCartQty('${item.id}', -1)">&minus;</button>
+                  <span>${item.qty}</span>
+                  <button type="button" ${plusDisabled ? "disabled" : ""} onclick="updateCartQty('${item.id}', 1)">+</button>
+                </div>
+                <span class="font-bold">${formatPHP(item.price * item.qty)}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+      updateTotals();
+    }
+
+    function updateTotals() {
+      const { subtotal, discount, total } = getCartTotals();
+      document.getElementById("cart-subtotal").textContent = formatPHP(subtotal);
+      document.getElementById("discount-row").classList.toggle("hidden", discount <= 0);
+      document.getElementById("cart-discount").textContent = "-" + formatPHP(discount);
+      document.getElementById("cart-total").textContent = formatPHP(total);
+
+      const btn = document.getElementById("btn-complete-order");
+      const box = document.getElementById("change-display-box");
+      const chgTxt = document.getElementById("change-due");
+      box.classList.remove("sufficient", "insufficient");
+
+      if (!state.cart.length) {
+        chgTxt.textContent = formatPHP(0);
+        btn.disabled = true;
+        return;
+      }
+
+      if (state.paymentMethod !== "Cash") {
+        btn.disabled = false;
+        return;
+      }
+
+      const tendered = parseFloat(document.getElementById("cash-tendered").value);
+      if (isNaN(tendered)) {
+        chgTxt.textContent = formatPHP(0);
+        btn.disabled = true;
+        return;
+      }
+      const chg = tendered - total;
+      if (chg >= -0.0001) {
+        box.classList.add("sufficient");
+        chgTxt.textContent = formatPHP(Math.max(0, chg));
+        btn.disabled = false;
+      } else {
+        box.classList.add("insufficient");
+        chgTxt.textContent = "Short " + formatPHP(Math.abs(chg));
+        btn.disabled = true;
+      }
+    }
+
+    document.getElementById("discount-type").addEventListener("change", updateTotals);
+    document.getElementById("cash-tendered").addEventListener("input", updateTotals);
+    document.querySelectorAll("[data-cash]").forEach(b => b.addEventListener("click", () => {
+      const { total } = getCartTotals();
+      document.getElementById("cash-tendered").value = b.dataset.cash === "exact" ? total.toFixed(2) : Number(b.dataset.cash).toFixed(2);
+      updateTotals();
+    }));
+
+    document.getElementById("btn-clear-cart").addEventListener("click", () => {
+      state.cart = [];
+      document.getElementById("cash-tendered").value = "";
+      document.getElementById("ewallet-ref").value = "";
+      document.getElementById("order-note").value = "";
+      document.getElementById("discount-type").value = "none";
+      renderCart();
+    });
+
+    function generateReceiptNo() {
+      const ymd = new Date().toISOString().slice(2, 10).replace(/-/g, "");
+      return `BC-${ymd}-${String(state.sales.length + 1).padStart(4, "0")}`;
+    }
+
+    document.getElementById("btn-complete-order").addEventListener("click", () => {
+      if (!state.cart.length) return;
+      const { subtotal, discount, total, discType } = getCartTotals();
+      const isCash = state.paymentMethod === "Cash";
+      const cash = isCash ? (parseFloat(document.getElementById("cash-tendered").value) || 0) : total;
+      if (isCash && cash + 0.0001 < total) return showToast("Insufficient cash tendered.", "error");
+
+      state.cart.forEach(item => {
+        const m = state.menu.find(x => x.id === item.id);
+        if (m) m.stock = Math.max(0, m.stock - item.qty);
+      });
+      writeJSON(STORAGE_KEYS.MENU, state.menu);
+
+      const sale = {
+        id: "tx-" + Date.now(),
+        receiptNo: generateReceiptNo(),
+        timestamp: new Date().toISOString(),
+        cashier: state.session.username,
+        orderType: state.orderType,
+        note: document.getElementById("order-note").value.trim(),
+        paymentMethod: state.paymentMethod,
+        refNo: isCash ? "" : document.getElementById("ewallet-ref").value.trim(),
+        discountType: discType,
+        discountAmount: discount,
+        items: state.cart.map(i => ({ ...i })),
+        subtotal,
+        total,
+        cashTendered: cash,
+        change: isCash ? Math.max(0, cash - total) : 0
+      };
+      state.sales.unshift(sale);
+      writeJSON(STORAGE_KEYS.SALES, state.sales);
+      state.lastCompletedSale = sale;
+
+      document.getElementById("modal-receipt-no").textContent = `Receipt #: ${sale.receiptNo} • ${sale.orderType}`;
+      document.getElementById("modal-highlight-label").textContent = isCash ? "Change Due" : `${sale.paymentMethod} Paid`;
+      document.getElementById("modal-change-amount").textContent = isCash ? formatPHP(sale.change) : formatPHP(sale.total);
+      document.getElementById("modal-total-amount").textContent = formatPHP(sale.total);
+      document.getElementById("modal-payment-detail").innerHTML = isCash
+        ? `Cash: <strong>${formatPHP(sale.cashTendered)}</strong>`
+        : `${sale.paymentMethod}${sale.refNo ? ` (${escapeHTML(sale.refNo)})` : ""}`;
+      document.getElementById("sale-modal").classList.remove("hidden");
+
+      state.cart = [];
+      document.getElementById("cash-tendered").value = "";
+      document.getElementById("ewallet-ref").value = "";
+      document.getElementById("order-note").value = "";
+      document.getElementById("discount-type").value = "none";
+      renderPOS();
+    });
+
+    document.getElementById("btn-modal-print").addEventListener("click", () => {
+      if (state.lastCompletedSale) printReceipt58mm(state.lastCompletedSale);
+    });
+    document.getElementById("btn-modal-new").addEventListener("click", () => {
+      document.getElementById("sale-modal").classList.add("hidden");
+      document.getElementById("pos-search").focus();
+    });
+
+    function renderShiftOrders() {
+      const today = getTodayDateStr();
+      const my = state.sales.filter(s => s.cashier === state.session.username && s.timestamp.slice(0, 10) === today);
+      const tbody = document.getElementById("shift-tbody");
+      if (!my.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted" style="padding:28px;">No orders under your account today.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = my.map(s => {
+        const payBadge = s.paymentMethod === "GCash"
+          ? `<span class="badge badge-gcash">GCash</span>`
+          : s.paymentMethod === "Maya"
+            ? `<span class="badge badge-maya">Maya</span>`
+            : `<span class="badge badge-neutral">Cash</span>`;
+        return `
+          <tr>
+            <td class="font-mono font-bold">${escapeHTML(s.receiptNo)}</td>
+            <td>${new Date(s.timestamp).toLocaleTimeString()}</td>
+            <td>${escapeHTML(s.orderType)}</td>
+            <td>${s.note ? escapeHTML(s.note) : "—"}</td>
+            <td>${payBadge}</td>
+            <td>${s.items.reduce((a, i) => a + i.qty, 0)} item(s)</td>
+            <td class="text-right font-bold">${formatPHP(s.total)}</td>
+            <td class="text-center"><button class="btn btn-outline btn-sm" onclick="reprintById('${s.id}')">Reprint</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    /* =========================================================================
+       5. ANALYTICS MODULE
+       ========================================================================= */
+    function initReportInputs() {
+      const now = new Date();
+      document.getElementById("report-date").value = now.toISOString().slice(0, 10);
+      document.getElementById("report-month").value = now.toISOString().slice(0, 7);
+      document.getElementById("report-year").value = now.getFullYear();
+    }
+
+    function getFilteredSales() {
+      const mode = document.getElementById("report-mode").value;
+      const d = document.getElementById("report-date").value;
+      const m = document.getElementById("report-month").value;
+      const y = String(document.getElementById("report-year").value);
+      return state.sales.filter(s => {
+        const ts = s.timestamp || "";
+        if (mode === "daily")   return ts.slice(0, 10) === d;
+        if (mode === "monthly") return ts.slice(0, 7) === m;
+        if (mode === "yearly")  return ts.slice(0, 4) === y;
+        return true;
+      });
+    }
+
+    function renderAnalytics() {
+      const mode = document.getElementById("report-mode").value;
+      document.getElementById("report-date").classList.toggle("hidden", mode !== "daily");
+      document.getElementById("report-month").classList.toggle("hidden", mode !== "monthly");
+      document.getElementById("report-year").classList.toggle("hidden", mode !== "yearly");
+
+      const lbl = document.getElementById("report-period-label");
+      lbl.textContent = mode === "daily" ? document.getElementById("report-date").value
+        : mode === "monthly" ? document.getElementById("report-month").value
+        : mode === "yearly" ? document.getElementById("report-year").value : "All Time";
+
+      const list = getFilteredSales();
+      const rev = list.reduce((s, x) => s + x.total, 0);
+      const items = list.reduce((s, x) => s + x.items.reduce((a, i) => a + i.qty, 0), 0);
+      const cashSum = list.filter(x => x.paymentMethod === "Cash").reduce((s, x) => s + x.total, 0);
+      const ewSum = list.filter(x => x.paymentMethod !== "Cash").reduce((s, x) => s + x.total, 0);
+
+      document.getElementById("kpi-revenue").textContent = formatPHP(rev);
+      document.getElementById("kpi-orders").textContent = list.length;
+      document.getElementById("kpi-items").textContent = items;
+      document.getElementById("kpi-cash-total").textContent = "Cash: " + formatPHP(cashSum);
+      document.getElementById("kpi-ewallet-total").textContent = "GCash/Maya: " + formatPHP(ewSum);
+
+      const tbody = document.getElementById("analytics-tbody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center text-muted" style="padding:28px;">No orders found for this period.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(s => {
+        const payBadge = s.paymentMethod === "GCash"
+          ? `<span class="badge badge-gcash">GCash</span>`
+          : s.paymentMethod === "Maya"
+            ? `<span class="badge badge-maya">Maya</span>`
+            : `<span class="badge badge-neutral">Cash</span>`;
+        const summary = s.items.map(i => `${i.qty}x ${i.name}`).join(", ");
+        return `
+          <tr>
+            <td class="font-mono font-bold">${escapeHTML(s.receiptNo)}</td>
+            <td style="white-space:nowrap;">${new Date(s.timestamp).toLocaleString()}</td>
+            <td>${escapeHTML(s.orderType)}</td>
+            <td>${escapeHTML(s.cashier)}</td>
+            <td>${s.note ? escapeHTML(s.note) : "—"}</td>
+            <td>${payBadge}</td>
+            <td style="max-width:200px; font-size:0.83rem; color:#57534e;">${escapeHTML(summary)}</td>
+            <td class="text-right font-bold">${formatPHP(s.total)}</td>
+            <td class="text-center"><button class="btn btn-outline btn-sm" onclick="reprintById('${s.id}')">Reprint</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    ["report-mode", "report-date", "report-month", "report-year"].forEach(id => {
+      document.getElementById(id).addEventListener("change", renderAnalytics);
+    });
+
+    document.getElementById("btn-export-csv").addEventListener("click", () => {
+      const rows = getFilteredSales();
+      if (!rows.length) return showToast("No records to export.", "warning");
+      const header = ["Receipt #", "Date/Time", "Order Type", "Cashier", "Customer/Table", "Payment", "Ref #", "Items", "Subtotal", "Discount", "Total", "Cash", "Change"];
+      const lines = [header.join(",")];
+      rows.forEach(s => {
+        const items = s.items.map(i => `${i.qty}x ${i.name}`).join("; ");
+        lines.push([s.receiptNo, new Date(s.timestamp).toLocaleString(), s.orderType, s.cashier, s.note || "", s.paymentMethod, s.refNo || "", items, s.subtotal.toFixed(2), (s.discountAmount || 0).toFixed(2), s.total.toFixed(2), s.cashTendered.toFixed(2), s.change.toFixed(2)]
+          .map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      });
+      const blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `basecamp-cafe-sales-${getTodayDateStr()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Exported to CSV.", "success");
+    });
+
+    /* =========================================================================
+       6. 58MM THERMAL RECEIPT PRINT MODULE
+       ========================================================================= */
+    function buildReceiptHTML(sale) {
+      const itemsHTML = sale.items.map(i => {
+        const meta = [i.sizes, i.temp, i.sugar].filter(Boolean).join(" • ");
+        return `
+          <div class="rcpt-item-line">
+            <div class="rcpt-item-name">${i.qty} x ${escapeHTML(i.name)}</div>
+            <div class="rcpt-right">${formatPHP(i.price * i.qty)}</div>
+          </div>
+          ${meta ? `<div class="rcpt-item-note">(${escapeHTML(meta)})</div>` : ""}
+        `;
+      }).join("");
+
+      return `
+        <div class="rcpt-center">
+          <div class="rcpt-store">${escapeHTML(state.settings.storeName)}</div>
+          ${state.settings.address ? `<div class="rcpt-meta">${escapeHTML(state.settings.address)}</div>` : ""}
+          ${state.settings.contact ? `<div class="rcpt-meta">Tel: ${escapeHTML(state.settings.contact)}</div>` : ""}
+        </div>
+        <hr class="rcpt-divider" />
+        <div class="rcpt-meta">
+          <div>Receipt #: ${escapeHTML(sale.receiptNo)}</div>
+          <div>Type: ${escapeHTML(sale.orderType)}</div>
+          <div>Date: ${new Date(sale.timestamp).toLocaleString()}</div>
+          <div>Barista: ${escapeHTML(sale.cashier)}</div>
+          ${sale.note ? `<div>Customer: ${escapeHTML(sale.note)}</div>` : ""}
+        </div>
+        <hr class="rcpt-divider" />
+        ${itemsHTML}
+        <hr class="rcpt-divider" />
+        <div class="rcpt-row"><span>Subtotal</span><span>${formatPHP(sale.subtotal)}</span></div>
+        ${sale.discountAmount > 0 ? `<div class="rcpt-row"><span>Discount</span><span>-${formatPHP(sale.discountAmount)}</span></div>` : ""}
+        <div class="rcpt-row rcpt-total"><span>NET TOTAL</span><span>${formatPHP(sale.total)}</span></div>
+        <div class="rcpt-row"><span>Payment</span><span>${escapeHTML(sale.paymentMethod)}</span></div>
+        ${sale.refNo ? `<div class="rcpt-row"><span>Ref #</span><span>${escapeHTML(sale.refNo)}</span></div>` : ""}
+        ${sale.paymentMethod === "Cash" ? `
+          <div class="rcpt-row"><span>Cash Tendered</span><span>${formatPHP(sale.cashTendered)}</span></div>
+          <div class="rcpt-row rcpt-bold"><span>CHANGE</span><span>${formatPHP(sale.change)}</span></div>
+        ` : ""}
+        ${state.settings.ewalletNote ? `<div class="rcpt-center rcpt-meta" style="margin-top:4px;">${escapeHTML(state.settings.ewalletNote)}</div>` : ""}
+        <hr class="rcpt-divider" />
+        <div class="rcpt-footer">${escapeHTML(state.settings.footer || "Thank you for visiting!")}</div>
+      `;
+    }
+
+    function printReceipt58mm(sale) {
+      document.getElementById("receipt-print-area").innerHTML = buildReceiptHTML(sale);
+      setTimeout(() => window.print(), 60);
+    }
+    window.reprintById = function(id) {
+      const s = state.sales.find(x => x.id === id);
+      if (s) printReceipt58mm(s);
+    };
+
+    /* =========================================================================
+       7. BOOTSTRAP & PWA SERVICE WORKER REGISTRATION
+       ========================================================================= */
+    initDataStore();
+    initReportInputs();
+    applyStoreBranding();
+    if (state.session) enterApp(); else showLoginScreen();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

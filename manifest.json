@@ -1,0 +1,25 @@
+{
+  "name": "Kape Lokal — Coffee Shop POS",
+  "short_name": "Kape Lokal POS",
+  "description": "Offline-first Point of Sale (POS) Progressive Web App for a Local Philippine Coffee Shop & Café",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#faf7f2",
+  "theme_color": "#2c1d16",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%232c1d16'/%3E%3Cpath d='M48 78h78v42c0 21.5-17.5 39-39 39s-39-17.5-39-39V78z' fill='%23c26a2e'/%3E%3Cpath d='M126 87h12a18 18 0 0 1 0 36h-12' fill='none' stroke='%23c26a2e' stroke-width='12' stroke-linecap='round'/%3E%3Cpath d='M69 57c0-9 6-12 6-18M90 57c0-9 6-12 6-18M111 57c0-9 6-12 6-18' fill='none' stroke='%23faf7f2' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232c1d16'/%3E%3Cpath d='M128 208h208v112c0 57.4-46.6 104-104 104s-104-46.6-104-104V208z' fill='%23c26a2e'/%3E%3Cpath d='M336 232h32a48 48 0 0 1 0 96h-32' fill='none' stroke='%23c26a2e' stroke-width='32' stroke-linecap='round'/%3E%3Cpath d='M184 152c0-24 16-32 16-48M240 152c0-24 16-32 16-48M296 152c0-24 16-32 16-48' fill='none' stroke='%23faf7f2' stroke-width='24' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
